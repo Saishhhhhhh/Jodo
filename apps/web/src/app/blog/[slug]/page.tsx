@@ -151,7 +151,7 @@ export default function BlogPostPage() {
       </div>
 
       {/* ── ARTICLE HEADER ── */}
-      <header className="w-full max-w-[920px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 md:pt-14 pb-8">
+      <header className="w-full max-w-[1440px] mx-auto px-4 lg:px-8 pt-10 md:pt-14 pb-8">
         <div className="flex items-center gap-3 text-xs text-[#8E867E] font-medium mb-4 flex-wrap">
           <span className="px-3 py-1 rounded-full bg-terracotta/10 text-terracotta font-bold uppercase tracking-wider">
             {post.category}
@@ -171,11 +171,11 @@ export default function BlogPostPage() {
           </span>
         </div>
 
-        <h1 className="font-heading text-3xl sm:text-4xl md:text-5xl lg:text-[54px] font-bold text-[#1C1A17] leading-[1.14] tracking-tight mb-6">
+        <h1 className="font-heading text-3xl sm:text-4xl md:text-5xl lg:text-[54px] font-bold text-[#1C1A17] leading-[1.14] tracking-tight mb-6 max-w-5xl">
           {post.title}
         </h1>
 
-        <p className="text-base sm:text-lg md:text-xl text-[#57524C] leading-relaxed font-normal mb-8 max-w-3xl">
+        <p className="text-base sm:text-lg md:text-xl text-[#57524C] leading-relaxed font-normal mb-8 max-w-4xl">
           {post.excerpt}
         </p>
 
@@ -194,8 +194,8 @@ export default function BlogPostPage() {
       </header>
 
       {/* ── HERO IMAGE ── */}
-      <div className="w-full max-w-[920px] mx-auto px-4 sm:px-6 lg:px-8 mb-10 md:mb-12">
-        <div className="relative aspect-[16/9] w-full rounded-[24px] md:rounded-[32px] overflow-hidden shadow-lg border border-[#ECE6DE]">
+      <div className="w-full max-w-[1440px] mx-auto px-4 lg:px-8 mb-10 md:mb-12">
+        <div className="relative aspect-[16/9] md:aspect-[21/9] max-h-[540px] w-full rounded-[24px] md:rounded-[32px] overflow-hidden shadow-lg border border-[#ECE6DE]">
           <Image
             src={post.coverImage}
             alt={post.title}
@@ -208,7 +208,7 @@ export default function BlogPostPage() {
       </div>
 
       {/* ── ARTICLE BODY CONTENT ── */}
-      <div className="w-full max-w-[920px] mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+      <div className="w-full max-w-[1440px] mx-auto px-4 lg:px-8 pb-16">
         <div className="space-y-6 text-base sm:text-lg leading-[1.8] text-[#3D3A36]">
           {paragraphs.map((p, i) => {
             if (p.startsWith('### ')) {
