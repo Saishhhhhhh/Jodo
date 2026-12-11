@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export async function GET(
   _req: Request,
@@ -10,10 +10,16 @@ export async function GET(
   const slug = context.params.slug;
   try {
     const res = await fetch(`${apiUrl}/api/storefront/blogs/${encodeURIComponent(slug)}`, {
-      cache: 'no-store',
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(8000),
     });
     const data = await res.json();
-    return NextResponse.json(data, { status: res.status });
+    return NextResponse.json(data, {
+      status: res.status,
+      headers: {
+        'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+      },
+    });
   } catch (error) {
     console.error(`Failed to proxy blog "${slug}":`, error);
     return NextResponse.json(

@@ -251,6 +251,7 @@ export function AppSidebar({ collapsed, isMobile = false }: SidebarProps) {
   useEffect(() => {
     let isMounted = true;
     const fetchCounts = async () => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       try {
         const { data } = await apiClient.get('/admin/counts');
         if (data?.success && isMounted) {
@@ -261,13 +262,11 @@ export function AppSidebar({ collapsed, isMobile = false }: SidebarProps) {
       }
     };
     fetchCounts();
-    // Poll every 5 seconds for real-time order & notification counter updates
-    const interval = setInterval(fetchCounts, 5000);
-    window.addEventListener('focus', fetchCounts);
+    // Poll every 60 seconds when tab is visible to avoid API congestion
+    const interval = setInterval(fetchCounts, 60_000);
     return () => {
       isMounted = false;
       clearInterval(interval);
-      window.removeEventListener('focus', fetchCounts);
     };
   }, []);
 

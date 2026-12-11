@@ -81,8 +81,8 @@ export function Topbar({ onToggleSidebar }: TopbarProps) {
       const res = await notificationsApi.list({ state: 'unread' });
       return res.data.data;
     },
-    refetchInterval: 5000, // Poll every 5 seconds for live order notifications
-    refetchOnWindowFocus: true,
+    refetchInterval: 60_000, // Poll every 60 seconds without overloading API
+    refetchOnWindowFocus: false,
   });
 
   const activeWarehouseAlerts = useMemo(() => {

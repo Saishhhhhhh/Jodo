@@ -24,7 +24,7 @@ router.get('/', async (req, res, next) => {
         { author: { $regex: req.query.q.trim(), $options: 'i' } },
       ];
     }
-    const blogs = await BlogPost.find(filter).sort({ featured: -1, publishedAt: -1, createdAt: -1 });
+    const blogs = await BlogPost.find(filter).sort({ featured: -1, publishedAt: -1, createdAt: -1 }).lean();
     sendSuccess(res, blogs);
   } catch (error) {
     next(error);

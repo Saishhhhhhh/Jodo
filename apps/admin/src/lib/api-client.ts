@@ -10,7 +10,7 @@ export const getImageUrl = (url?: string) => {
 
 export const apiClient = axios.create({
   baseURL: `${API_URL}/api`,
-  timeout: 30_000,
+  timeout: 15_000,
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -71,7 +71,11 @@ apiClient.interceptors.response.use(
         const refreshToken = localStorage.getItem('refresh_token');
         if (!refreshToken) throw new Error('No refresh token');
 
-        const response = await axios.post(`${API_URL}/api/admin/auth/refresh`, { refreshToken });
+        const response = await axios.post(
+          `${API_URL}/api/admin/auth/refresh`,
+          { refreshToken },
+          { timeout: 10_000 }
+        );
         const { accessToken, refreshToken: newRefreshToken } = response.data.data;
 
         localStorage.setItem('access_token', accessToken);

@@ -13,6 +13,9 @@ import { Store } from '../models/Store';
 
 const router = express.Router();
 
+const COUNTS_CACHE_TTL_MS = 15_000;
+const countsCache = new Map<string, { data: unknown; expiresAt: number }>();
+
 // Apply auth to counts route with dev fallback
 router.use(async (req: Request, res: Response, next) => {
   const authHeader = req.headers.authorization;
@@ -46,6 +49,12 @@ router.get('/', async (req: any, res) => {
     const storeId = req.auth?.storeId || req.user?.storeId || req.storeId;
     if (!storeId) {
       return res.status(400).json({ success: false, message: 'Store ID required' });
+    }
+
+    const cacheKey = String(storeId);
+    const cached = countsCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return res.json({ success: true, data: cached.data });
     }
 
     const [
@@ -143,6 +152,11 @@ router.get('/', async (req: any, res) => {
         pending: reviewsPending + reviewsAwaitingApproval + reviewsRequiresReply
       }
     };
+
+    countsCache.set(cacheKey, {
+      data: counts,
+      expiresAt: Date.now() + COUNTS_CACHE_TTL_MS,
+    });
 
     res.json({ success: true, data: counts });
   } catch (error) {

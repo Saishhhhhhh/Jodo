@@ -245,7 +245,8 @@ router.get('/blogs', async (req, res, next) => {
         { content: { $regex: q.trim(), $options: 'i' } },
       ];
     }
-    const blogs = await BlogPost.find(filter).sort({ featured: -1, publishedAt: -1 });
+    const blogs = await BlogPost.find(filter).sort({ featured: -1, publishedAt: -1 }).lean();
+    res.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
     sendSuccess(res, blogs);
   } catch (error) {
     next(error);
@@ -254,10 +255,11 @@ router.get('/blogs', async (req, res, next) => {
 
 router.get('/blogs/:slug', async (req, res, next) => {
   try {
-    const blog = await BlogPost.findOne({ slug: req.params.slug, status: 'published' });
+    const blog = await BlogPost.findOne({ slug: req.params.slug, status: 'published' }).lean();
     if (!blog) {
       return res.status(404).json({ success: false, message: 'Blog post not found' });
     }
+    res.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
     sendSuccess(res, blog);
   } catch (error) {
     next(error);

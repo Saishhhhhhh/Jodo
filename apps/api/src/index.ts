@@ -107,7 +107,7 @@ app.use(
 // Rate limiting
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
-  max: env.NODE_ENV === 'development' ? 50000 : 500, // Generous limit in development for polling & hot reloading
+  max: env.NODE_ENV === 'development' ? 50000 : 2000,
   message: { success: false, message: 'Too many requests, please try again later' },
 });
 const authLimiter = rateLimit({

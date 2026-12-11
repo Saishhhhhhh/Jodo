@@ -49,21 +49,25 @@ router.get('/summary', async (req: Request, res: Response) => {
     const tenantId = new mongoose.Types.ObjectId(req.auth!.tenantId);
     const storeId = new mongoose.Types.ObjectId(req.auth!.storeId);
 
-    // Fetch store configuration
-    const store = await Store.findOne({ tenantId, _id: storeId });
-
-    // Fetch all store orders, active products, and returns
-    const orders = await Order.find({ tenantId, storeId }).sort({ createdAt: -1 });
-    const returns = await Return.find({ tenantId, storeId });
-    const lowStockCount = await Product.countDocuments({
-      tenantId,
-      storeId,
-      status: 'active',
-      inventoryQuantity: { $lte: 10 }
-    });
-
-    const productCount = await Product.countDocuments({ tenantId, storeId });
-    const paymentPlugin = await AppPlugin.findOne({ tenantId, storeId, status: 'active', name: /Razorpay|Stripe|Paypal/i });
+    // Fetch store configuration, orders, returns, product counts, and payment plugin in parallel
+    const [store, orders, returns, lowStockCount, productCount, paymentPlugin] = await Promise.all([
+      Store.findOne({ tenantId, _id: storeId }).select('name primaryDomain settings').lean(),
+      Order.find({ tenantId, storeId })
+        .select('orderNumber customerName totalAmount currency paymentStatus fulfillmentStatus createdAt')
+        .sort({ createdAt: -1 })
+        .lean(),
+      Return.find({ tenantId, storeId }).select('refundAmount').lean(),
+      Product.countDocuments({
+        tenantId,
+        storeId,
+        status: 'active',
+        inventoryQuantity: { $lte: 10 },
+      }),
+      Product.countDocuments({ tenantId, storeId }),
+      AppPlugin.findOne({ tenantId, storeId, status: 'active', name: /Razorpay|Stripe|Paypal/i })
+        .select('_id')
+        .lean(),
+    ]);
 
     // Determine checklist states dynamically
     const hasShipping = store?.settings?.shippingZonesConfigured || false;
