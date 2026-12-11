@@ -116,7 +116,7 @@ export default function AutomationsPage() {
   };
 
   return (
-    <div className="flex-1 space-y-8 p-6 md:p-8 pt-6 max-w-7xl mx-auto">
+    <div className="flex-1 w-full space-y-8 p-4 sm:p-6 md:p-8 pt-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between space-y-4 sm:space-y-0">
         <div>

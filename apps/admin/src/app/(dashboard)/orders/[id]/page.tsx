@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ordersApi, returnsApi } from '@/lib/api-client';
+import { ordersApi, returnsApi, marshalApi } from '@/lib/api-client';
 import Link from 'next/link';
 import { ArrowLeft, Package, CreditCard, Truck, User, MapPin, CheckCircle, FileText, Printer, RotateCcw, ShieldAlert, Clock, Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -294,40 +294,117 @@ export default function OrderDetailsPage() {
             
             {order.fulfillments && order.fulfillments.length > 0 && (
               <div className="bg-blue-50/50 dark:bg-blue-900/10 border-b p-4 space-y-3">
-                {order.fulfillments.map((fulfillment: any, idx: number) => (
-                  <div key={idx} className="flex items-center justify-between text-sm">
-                    <div className="flex items-center gap-2">
-                      <CheckCircle className="h-4 w-4 text-primary" />
-                      <span className="font-medium">Fulfilled</span>
-                      <span className="text-muted-foreground">•</span>
-                      <span className="text-muted-foreground capitalize">{fulfillment.carrier}</span>
+                {order.fulfillments.map((fulfillment: any, idx: number) => {
+                  const isMarshal = fulfillment.carrier === 'marshal' && fulfillment.marshalFulfillmentId;
+                  return (
+                    <div key={idx} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <CheckCircle className="h-4 w-4 text-primary" />
+                        <span className="font-medium">Fulfilled</span>
+                        <span className="text-muted-foreground">•</span>
+                        <span className="text-muted-foreground capitalize">{fulfillment.carrier}</span>
+                        {fulfillment.mode && (
+                          <Badge variant="outline" className="text-[10px]">{fulfillment.mode}</Badge>
+                        )}
+                        {fulfillment.phase && (
+                          <Badge variant="secondary" className="text-[10px] capitalize">
+                            {fulfillment.phase.replace(/_/g, ' ')}
+                            {fulfillment.statusCode ? ` (${fulfillment.statusCode})` : ''}
+                          </Badge>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        {fulfillment.trackingUrl ? (
+                          <a 
+                            href={fulfillment.trackingUrl} 
+                            target="_blank" 
+                            rel="noreferrer"
+                            className="text-primary font-medium hover:underline flex items-center gap-1"
+                          >
+                            {fulfillment.trackingNumber}
+                          </a>
+                        ) : (
+                          <span className="font-medium font-mono text-xs">{fulfillment.trackingNumber}</span>
+                        )}
+                        {isMarshal ? (
+                          <>
+                            <span className="text-zinc-300">|</span>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-6 px-2 text-xs"
+                              onClick={async () => {
+                                try {
+                                  await marshalApi.syncFulfillment(fulfillment.marshalFulfillmentId);
+                                  queryClient.invalidateQueries({ queryKey: ['orders', id] });
+                                  toast.success('Synced with Marshal Logistics');
+                                } catch (err: any) {
+                                  toast.error(err.response?.data?.message || 'Failed to sync');
+                                }
+                              }}
+                            >
+                              Sync
+                            </Button>
+                            {fulfillment.phase === 'quoted' && (
+                              <Button
+                                size="sm"
+                                className="h-6 px-2 text-xs"
+                                onClick={async () => {
+                                  try {
+                                    await marshalApi.performAction(fulfillment.marshalFulfillmentId, {
+                                      type: 'accept_quote',
+                                    });
+                                    queryClient.invalidateQueries({ queryKey: ['orders', id] });
+                                    toast.success('Marshal quote accepted');
+                                  } catch (err: any) {
+                                    toast.error(err.response?.data?.message || 'Failed to accept quote');
+                                  }
+                                }}
+                              >
+                                Accept Quote
+                              </Button>
+                            )}
+                            {(['label', 'consignment_note', 'pod_form'] as const).map((docType) => (
+                              <Button
+                                key={docType}
+                                variant="link"
+                                size="sm"
+                                className="h-auto p-0 text-xs text-muted-foreground hover:text-primary"
+                                onClick={async () => {
+                                  try {
+                                    const res = await marshalApi.downloadDocument(
+                                      fulfillment.marshalFulfillmentId,
+                                      docType
+                                    );
+                                    const url = URL.createObjectURL(res.data);
+                                    window.open(url, '_blank');
+                                  } catch (err: any) {
+                                    toast.error(err.response?.data?.message || `Document ${docType} not ready yet`);
+                                  }
+                                }}
+                              >
+                                {docType === 'label' ? 'Label' : docType === 'consignment_note' ? 'Consignment' : 'POD'}
+                              </Button>
+                            ))}
+                          </>
+                        ) : (
+                          <>
+                            <span className="text-zinc-300">|</span>
+                            <Button
+                              variant="link"
+                              size="sm"
+                              className="h-auto p-0 flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"
+                              onClick={() => window.open(`/print-label/${order._id}`, '_blank')}
+                            >
+                              <Printer className="h-3.5 w-3.5" />
+                              Print Label
+                            </Button>
+                          </>
+                        )}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      {fulfillment.trackingUrl ? (
-                        <a 
-                          href={fulfillment.trackingUrl} 
-                          target="_blank" 
-                          rel="noreferrer"
-                          className="text-primary font-medium hover:underline flex items-center gap-1"
-                        >
-                          {fulfillment.trackingNumber}
-                        </a>
-                      ) : (
-                        <span className="font-medium">{fulfillment.trackingNumber}</span>
-                      )}
-                      <span className="text-zinc-300">|</span>
-                      <Button
-                        variant="link"
-                        size="sm"
-                        className="h-auto p-0 flex items-center gap-1 text-xs text-muted-foreground hover:text-primary"
-                        onClick={() => window.open(`/print-label/${order._id}`, '_blank')}
-                      >
-                        <Printer className="h-3.5 w-3.5" />
-                        Print Label
-                      </Button>
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
             

@@ -317,7 +317,7 @@ export default function TasksPage() {
   const totalMinutes = Math.floor((totalDurationSecs % 3600) / 60);
 
   return (
-    <div className="p-4 sm:p-6 space-y-6 animate-fade-in max-w-[1600px] mx-auto">
+    <div className="p-4 sm:p-6 w-full space-y-6 animate-fade-in">
       {/* Top 2 Buttons: Tasks & Team Members */}
       <div className="flex items-center justify-between border-b pb-4">
         <TasksHeaderNav />

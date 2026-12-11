@@ -17,6 +17,11 @@ const EnvSchema = z.object({
   OPENAI_API_KEY_3: z.string().optional(),
   OPENAI_API_KEY_4: z.string().optional(),
   OPENAI_MODEL: z.string().default('gpt-4o-mini'),
+  MARSHAL_API_BASE_URL: z
+    .string()
+    .default('https://marshal-logistics-developer-sandbox.netlify.app/api/partners/v1'),
+  MARSHAL_API_KEY: z.string().optional(),
+  MARSHAL_WEBHOOK_SECRET: z.string().optional(),
 });
 
 // Load dotenv in dev mode

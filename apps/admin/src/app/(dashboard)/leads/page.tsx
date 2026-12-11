@@ -333,7 +333,7 @@ export default function LeadsPage() {
   );
 
   return (
-    <div className="p-6 animate-fade-in space-y-6 w-full max-w-[1600px] mx-auto">
+    <div className="p-4 sm:p-6 animate-fade-in space-y-6 w-full">
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>

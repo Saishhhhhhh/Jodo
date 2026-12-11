@@ -26,6 +26,12 @@ export interface IFulfillment {
   trackingNumber: string;
   trackingUrl?: string;
   notifyCustomer: boolean;
+  marshalFulfillmentId?: string;
+  externalFulfillmentId?: string;
+  warehouseId?: string;
+  mode?: 'PTL' | 'Rail' | 'FTL';
+  phase?: string;
+  statusCode?: number;
   createdAt: Date;
 }
 
@@ -98,6 +104,12 @@ const fulfillmentSchema = new Schema<IFulfillment>({
   trackingNumber: { type: String, required: true },
   trackingUrl: { type: String },
   notifyCustomer: { type: Boolean, default: false },
+  marshalFulfillmentId: { type: String },
+  externalFulfillmentId: { type: String },
+  warehouseId: { type: String },
+  mode: { type: String, enum: ['PTL', 'Rail', 'FTL'] },
+  phase: { type: String },
+  statusCode: { type: Number },
   createdAt: { type: Date, default: Date.now },
 });
 

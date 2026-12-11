@@ -21,7 +21,7 @@ export default function AnalyticsFunnelPage() {
   const stages = funnelRes?.stages || [];
 
   return (
-    <div className="p-6 animate-fade-in space-y-6 max-w-5xl mx-auto">
+    <div className="p-4 sm:p-6 w-full animate-fade-in space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Conversion Funnel</h1>
         <p className="text-sm text-muted-foreground mt-0.5">

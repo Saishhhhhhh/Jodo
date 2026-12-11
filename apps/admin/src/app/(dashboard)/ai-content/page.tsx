@@ -291,7 +291,7 @@ function AiContentHubInner() {
   }, [items]);
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6 animate-fade-in">
+    <div className="p-4 sm:p-6 w-full space-y-6 animate-fade-in">
       {/* 1. Header Section - Jodo Style */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border/60">
         <div>

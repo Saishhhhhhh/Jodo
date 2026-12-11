@@ -257,7 +257,7 @@ export default function InventoryIntelligencePage() {
   ];
 
   return (
-    <div className="p-6 animate-fade-in space-y-6 w-full max-w-[1600px] mx-auto">
+    <div className="p-4 sm:p-6 animate-fade-in space-y-6 w-full">
       
       {/* 1. PAGE HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

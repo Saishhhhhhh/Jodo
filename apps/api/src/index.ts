@@ -59,6 +59,7 @@ import messagesRoutes from './routes/messages';
 import webhooksRoutes from './routes/webhooks';
 import smtpSettingsRoutes from './routes/smtp-settings';
 import analyticsRoutes from './routes/analytics';
+import marshalRoutes from './routes/marshal';
 import './models/Message';
 
 const app = express();
@@ -121,7 +122,14 @@ app.use('/api/', limiter);
 // ============================================================
 // General Middleware
 // ============================================================
-app.use(express.json({ limit: '10mb' }));
+app.use(
+  express.json({
+    limit: '10mb',
+    verify: (req: any, _res, buf) => {
+      req.rawBody = buf;
+    },
+  })
+);
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 app.use(morgan(env.NODE_ENV === 'development' ? 'dev' : 'combined'));
@@ -188,6 +196,7 @@ app.use('/api/admin/warehouse', warehouseRoutes);
 app.use('/api/ai-content', aiContentRoutes);
 app.use('/api/admin/ai-content', aiContentRoutes);
 app.use('/api/admin/settings/smtp', smtpSettingsRoutes);
+app.use('/api/admin/marshal', marshalRoutes);
 app.use('/api/storefront', storefrontRoutes);
 app.use('/api/storefront/auth', storefrontAuthRoutes);
 app.use('/api/webhooks', webhooksRoutes);

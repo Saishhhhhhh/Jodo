@@ -212,7 +212,7 @@ export default function InventoryIntelligencePage() {
   const lowStockCount = attentionRequired?.filter((a: any) => a.status === 'low_stock').length || 0;
 
   return (
-    <div className="p-6 space-y-6 animate-fade-in max-w-[1600px] mx-auto">
+    <div className="p-4 sm:p-6 space-y-6 animate-fade-in w-full">
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>

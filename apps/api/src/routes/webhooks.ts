@@ -2,8 +2,15 @@ import { Router } from 'express';
 import { Store } from '../models/Store';
 import { Lead } from '../models/Lead';
 import { Tenant } from '../models/Tenant';
+import { Order } from '../models/Order';
+import { MarshalShipment } from '../models/MarshalShipment';
+import { MarshalWebhookReceipt } from '../models/MarshalWebhookReceipt';
 import { sendSuccess, sendError } from '../utils/response';
 import { AiContentService } from '../services/aiContentService';
+import {
+  MarshalLogisticsService,
+  mapMarshalPhaseToJodoStatus,
+} from '../services/marshalLogistics';
 
 const router = Router();
 
@@ -160,6 +167,112 @@ router.post('/leads', async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+});
+
+/**
+ * POST /api/webhooks/marshal
+ * Verified Marshal Logistics partner webhook receiver (marshal.partner.v1-draft)
+ */
+router.post('/marshal', async (req: any, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+
+  const rawBuffer: Buffer | undefined = req.rawBody;
+  const rawBody = rawBuffer
+    ? rawBuffer.toString('utf8')
+    : JSON.stringify(req.body ?? {});
+
+  if (Buffer.byteLength(rawBody, 'utf8') > 65536) {
+    return res.status(413).json({ message: 'Body too large' });
+  }
+
+  const timestamp = String(req.headers['x-marshal-timestamp'] ?? '');
+  const eventId = String(req.headers['x-marshal-event-id'] ?? '');
+  const signature = String(req.headers['x-marshal-signature'] ?? '');
+
+  const sigCheck = MarshalLogisticsService.verifyWebhookSignature(
+    timestamp,
+    eventId,
+    signature,
+    rawBody
+  );
+  if (!sigCheck.valid) {
+    return res.status(401).json({ message: sigCheck.reason || 'Unauthorized' });
+  }
+
+  let event: any;
+  try {
+    event = JSON.parse(rawBody);
+  } catch {
+    return res.status(400).json({ message: 'Invalid JSON body' });
+  }
+
+  if (
+    event.eventId !== eventId ||
+    event.schemaVersion !== 'marshal.partner.v1-draft' ||
+    typeof event.shipmentId !== 'string' ||
+    event.shipmentId.length > 80 ||
+    !Number.isSafeInteger(event.sequence) ||
+    event.sequence < 1
+  ) {
+    return res.status(422).json({ message: 'Invalid event payload' });
+  }
+
+  const payloadHash = MarshalLogisticsService.sha256(rawBody);
+  const existing = await MarshalWebhookReceipt.findOne({ eventId }).lean<{
+    payloadHash: string;
+  }>();
+  if (existing) {
+    return res
+      .status(existing.payloadHash === payloadHash ? 200 : 409)
+      .json({
+        message:
+          existing.payloadHash === payloadHash
+            ? 'Duplicate acknowledged'
+            : 'Event conflict',
+      });
+  }
+
+  await MarshalWebhookReceipt.create({
+    eventId,
+    payloadHash,
+    shipmentId: event.shipmentId,
+    sequence: event.sequence,
+    eventType: event.type || event.eventType,
+    rawBody,
+  });
+
+  // Apply monotonic sequence update to MarshalShipment & Order
+  const shipment = await MarshalShipment.findOne({
+    marshalFulfillmentId: event.shipmentId,
+  });
+  if (shipment && event.sequence > (shipment.lastSequence || 0)) {
+    const phase = event.phase || event.data?.phase || shipment.phase;
+    const mapped = mapMarshalPhaseToJodoStatus(phase);
+
+    shipment.lastSequence = event.sequence;
+    shipment.lastEventId = eventId;
+    shipment.lastEventAt = new Date();
+    shipment.phase = phase;
+    if (event.version) shipment.version = event.version;
+    shipment.jodoStatusCode = mapped.statusCode;
+    shipment.jodoStatusLabel = mapped.statusLabel;
+    await shipment.save();
+
+    await Order.updateOne(
+      {
+        _id: shipment.orderId,
+        'fulfillments.marshalFulfillmentId': shipment.marshalFulfillmentId,
+      },
+      {
+        $set: {
+          'fulfillments.$.phase': phase,
+          'fulfillments.$.statusCode': mapped.statusCode,
+        },
+      }
+    );
+  }
+
+  return res.status(200).json({ message: 'Durably received' });
 });
 
 export default router;

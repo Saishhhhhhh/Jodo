@@ -391,3 +391,38 @@ export const smtpApi = {
   sendTest: (toEmail: string) => apiClient.post('/admin/settings/smtp/send-test', { toEmail }),
 };
 
+export const marshalApi = {
+  status: () => apiClient.get('/admin/marshal/status'),
+  catalog: () => apiClient.get('/admin/marshal/catalog'),
+  inventory: (params?: { warehouseId?: string; sku?: string }) =>
+    apiClient.get('/admin/marshal/inventory', { params }),
+  orderShipments: (orderId: string) =>
+    apiClient.get(`/admin/marshal/orders/${orderId}/shipments`),
+  submitOrder: (orderId: string) =>
+    apiClient.post(`/admin/marshal/orders/${orderId}/submit`),
+  createFulfillment: (
+    orderId: string,
+    data: {
+      warehouseId: string;
+      mode: 'PTL' | 'Rail' | 'FTL';
+      lines: Array<{ externalLineId: string; quantity: number }>;
+      notifyCustomer?: boolean;
+    }
+  ) => apiClient.post(`/admin/marshal/orders/${orderId}/fulfillments`, data),
+  syncFulfillment: (marshalId: string) =>
+    apiClient.post(`/admin/marshal/fulfillments/${marshalId}/sync`),
+  performAction: (
+    marshalId: string,
+    data: { type: string; expectedVersion?: number; [key: string]: unknown }
+  ) => apiClient.post(`/admin/marshal/fulfillments/${marshalId}/actions`, data),
+  getDocuments: (marshalId: string) =>
+    apiClient.get(`/admin/marshal/fulfillments/${marshalId}/documents`),
+  downloadDocument: (
+    marshalId: string,
+    docType: 'label' | 'consignment_note' | 'pod_form'
+  ) =>
+    apiClient.get(`/admin/marshal/fulfillments/${marshalId}/documents/${docType}`, {
+      responseType: 'blob',
+    }),
+};
+
