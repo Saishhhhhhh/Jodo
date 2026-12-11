@@ -195,23 +195,18 @@ export function OverviewTab({
       {/* KPI Cards: High-level snapshot */}
       <WarehouseKPICards onNavigate={(route) => router.push(route)} />
 
-      {/* View Mode Switcher */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b pb-3">
+      {/* Clean View Switcher */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
         <div>
-          <h2 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2">
-            <span>Operations Mode</span>
-            <Badge variant="outline" className="text-[10px] font-mono text-primary border-primary/30">
-              {viewMode === 'guided' ? 'Simplified Flow' : 'Deep Grid'}
-            </Badge>
-          </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
+          <h2 className="text-base font-semibold text-foreground">Operations Overview</h2>
+          <p className="text-xs text-muted-foreground">
             {viewMode === 'guided'
-              ? 'Easy 5-step lifecycle roadmap with 1-click action buttons and urgent bottlenecks.'
-              : 'Complete operational tables, production bar charts, and warehouse audit telemetry.'}
+              ? 'Step-by-step workflow and urgent items that need attention.'
+              : 'Detailed production tables, charts, and stock breakdown.'}
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 p-1 bg-muted/60 rounded-lg border self-start sm:self-center">
+        <div className="flex items-center gap-1 p-1 bg-muted/60 rounded-lg border self-start sm:self-center">
           <Button
             variant={viewMode === 'guided' ? 'secondary' : 'ghost'}
             size="sm"
@@ -219,7 +214,7 @@ export function OverviewTab({
             onClick={() => setViewMode('guided')}
           >
             <Sparkles className="h-3.5 w-3.5 text-primary" />
-            <span>Guided Flow (Easy)</span>
+            <span>Guided View</span>
           </Button>
           <Button
             variant={viewMode === 'detailed' ? 'secondary' : 'ghost'}
@@ -228,7 +223,7 @@ export function OverviewTab({
             onClick={() => setViewMode('detailed')}
           >
             <Layers className="h-3.5 w-3.5" />
-            <span>Full Data Grid</span>
+            <span>Data Tables</span>
           </Button>
         </div>
       </div>

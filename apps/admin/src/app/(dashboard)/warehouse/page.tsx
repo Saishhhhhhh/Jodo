@@ -99,70 +99,45 @@ function WarehouseDashboardContent() {
 
   return (
     <div className="p-4 sm:p-6 space-y-6 animate-fade-in">
-      {/* Section 2: Warehouse Header with Title, Subtitle, Filters, Refresh */}
+      {/* Clean Warehouse Header */}
       <div className="flex flex-col gap-4 border-b pb-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl font-bold tracking-tight text-foreground">Warehouse</h1>
-              <Badge variant="outline" className="text-xs font-mono border-primary/30 text-primary">
-                Live Operations
-              </Badge>
-            </div>
-            <p className="text-sm text-muted-foreground mt-1 max-w-3xl">
-              Monitor procurement, manufacturing, production, quality, inventory and fulfilment operations from one place.
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">Warehouse</h1>
+            <p className="text-sm text-muted-foreground mt-1">
+              Track stock, production, quality checks, and order fulfilment.
             </p>
           </div>
 
-          {/* Search, Notifications, Guide & Quick Actions */}
-          <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
+          <div className="flex items-center gap-2 flex-wrap">
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
-              className="h-9 gap-1.5 text-xs border-primary/40 text-primary hover:bg-primary/10"
+              className="h-9 gap-1.5 text-xs text-muted-foreground hover:text-foreground"
               onClick={() => setIsProcessGuideOpen(true)}
-              title="Learn how the warehouse operations work"
             >
               <BookOpen className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Process Guide</span>
+              <span>Guide</span>
             </Button>
 
             <Button
               variant="outline"
               size="sm"
-              className="h-9 gap-1.5 text-xs"
-              onClick={() => setIsSearchOpen(true)}
+              className="h-9 text-xs gap-1.5"
+              onClick={() => setIsProductionOpen(true)}
             >
-              <Search className="h-3.5 w-3.5 text-muted-foreground" />
-              <span className="hidden sm:inline">Search Warehouse</span>
-              <kbd className="hidden md:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-muted rounded border ml-1">
-                ⌘K
-              </kbd>
+              <Plus className="h-3.5 w-3.5" />
+              <span>New Production</span>
             </Button>
 
             <Button
               variant="outline"
               size="sm"
-              className="h-9 text-xs relative px-2.5"
-              onClick={() => setIsNotifOpen(true)}
-              aria-label="Alerts & Notifications"
+              className="h-9 text-xs gap-1.5"
+              onClick={() => setIsQCOpen(true)}
             >
-              <Bell className="h-4 w-4" />
-              {unreadNotifs > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-destructive text-[9px] font-bold text-destructive-foreground">
-                  {unreadNotifs}
-                </span>
-              )}
-            </Button>
-
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-9 text-xs px-2.5"
-              onClick={handleRefresh}
-              title="Refresh telemetry"
-            >
-              <RotateCcw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <Plus className="h-3.5 w-3.5" />
+              <span>Record QC</span>
             </Button>
 
             <Button
@@ -176,14 +151,13 @@ function WarehouseDashboardContent() {
           </div>
         </div>
 
-        {/* Filters Bar: Date filter, Warehouse/Location, Product/Category */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+        {/* Minimal Filters Bar */}
+        <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2 flex-wrap">
-            {/* Date filter */}
             <div className="flex items-center gap-1.5">
               <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
               <Select value={dateRange} onValueChange={setDateRange}>
-                <SelectTrigger className="h-8 text-xs w-[140px]">
+                <SelectTrigger className="h-8 text-xs w-[135px]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -196,11 +170,10 @@ function WarehouseDashboardContent() {
               </Select>
             </div>
 
-            {/* Location filter */}
             <div className="flex items-center gap-1.5">
               <Building className="h-3.5 w-3.5 text-muted-foreground" />
               <Select value={warehouseFilter} onValueChange={setWarehouseFilter}>
-                <SelectTrigger className="h-8 text-xs w-[160px]">
+                <SelectTrigger className="h-8 text-xs w-[155px]">
                   <SelectValue placeholder="All Warehouses" />
                 </SelectTrigger>
                 <SelectContent>
@@ -212,11 +185,10 @@ function WarehouseDashboardContent() {
               </Select>
             </div>
 
-            {/* Category filter */}
             <div className="flex items-center gap-1.5">
               <Filter className="h-3.5 w-3.5 text-muted-foreground" />
               <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                <SelectTrigger className="h-8 text-xs w-[160px]">
+                <SelectTrigger className="h-8 text-xs w-[155px]">
                   <SelectValue placeholder="All Categories" />
                 </SelectTrigger>
                 <SelectContent>
@@ -230,24 +202,15 @@ function WarehouseDashboardContent() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 text-xs gap-1"
-              onClick={() => setIsProductionOpen(true)}
-            >
-              <Plus className="h-3 w-3" /> New Production
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              className="h-8 text-xs gap-1 text-emerald-600 hover:text-emerald-700 dark:text-emerald-400"
-              onClick={() => setIsQCOpen(true)}
-            >
-              <Plus className="h-3 w-3" /> Record QC
-            </Button>
-          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 text-xs gap-1.5 text-muted-foreground"
+            onClick={handleRefresh}
+          >
+            <RotateCcw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <span>Refresh</span>
+          </Button>
         </div>
       </div>
 

@@ -110,41 +110,41 @@ export function WarehouseKPICards({ onNavigate }: WarehouseKPICardsProps) {
   };
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       {cards.map((c, i) => {
         const IconComponent = c.icon;
         return (
           <Card
             key={i}
             onClick={() => handleClick(c.route)}
-            className="cursor-pointer hover:border-primary/50 hover:shadow-md transition-all duration-200 group relative overflow-hidden bg-card"
+            className="cursor-pointer hover:border-primary/40 hover:shadow-sm transition-all duration-200 group bg-card"
           >
-            <CardContent className="p-3.5 flex flex-col justify-between h-full min-h-[110px]">
-              <div className="flex items-start justify-between gap-1">
-                <span className="text-[11px] font-medium text-muted-foreground line-clamp-1">{c.title}</span>
-                <div className="p-1 rounded-md bg-muted text-muted-foreground group-hover:text-primary transition-colors">
-                  <IconComponent className="h-3.5 w-3.5" />
+            <CardContent className="p-4 flex flex-col justify-between gap-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-muted-foreground">{c.title}</span>
+                <div className="p-1.5 rounded-md bg-muted/70 text-muted-foreground group-hover:text-primary transition-colors">
+                  <IconComponent className="h-4 w-4" />
                 </div>
               </div>
 
-              <div className="my-1">
-                <div className="font-bold text-base sm:text-lg tracking-tight text-foreground font-mono">
+              <div>
+                <div className="font-bold text-2xl tracking-tight text-foreground">
                   {c.value}
                 </div>
-                <div className="text-[10px] text-muted-foreground font-medium truncate mt-0.5">
+                <div className="text-xs text-muted-foreground mt-0.5 truncate">
                   {c.subtitle}
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-[10px] pt-1 border-t border-border/50">
-                <span className={`font-semibold ${
+              <div className="flex items-center justify-between text-xs pt-2 border-t border-border/50">
+                <span className={`font-medium ${
                   c.statusTone === 'red' ? 'text-destructive' :
                   c.statusTone === 'amber' ? 'text-amber-500' :
                   c.statusTone === 'emerald' ? 'text-emerald-500' : 'text-primary'
                 }`}>
                   {c.badgeText}
                 </span>
-                <ArrowRight className="h-3 w-3 text-muted-foreground/40 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
+                <ArrowRight className="h-3.5 w-3.5 text-muted-foreground/40 group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
               </div>
             </CardContent>
           </Card>
